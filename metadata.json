@@ -1,0 +1,6 @@
+{
+  "name": "ROBLOX Time Machine (2004-2015)",
+  "description": "Interactive historical 3D player, building sandbox, and archive exploring the evolution of ROBLOX from DynaBlocks 2004 through the Golden Eras of 2005-2015.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

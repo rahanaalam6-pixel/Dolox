@@ -25,6 +25,7 @@ import {
   PublishToolboxModelModal,
   PublishToolboxModelSource
 } from './PublishToolboxModelModal';
+import { AppDownloadsModal } from './AppDownloadsModal';
 import {
   queryToolboxAssets,
   ToolboxAssetItem,
@@ -227,6 +228,7 @@ export const RobloxStudioView: React.FC<RobloxStudioViewProps> = ({
   // New Place menu + Publish to DOLOX Modal State
   const [showNewPlaceMenu, setShowNewPlaceMenu] = useState(false);
   const [isPublishOpen, setIsPublishOpen] = useState(false);
+  const [isStudioDownloadOpen, setIsStudioDownloadOpen] = useState(false);
   const [pubTitle, setPubTitle] = useState('');
   const [pubDesc, setPubDesc] = useState('');
   const [pubGenre, setPubGenre] = useState<GameGenre>('Sandbox');
@@ -1442,6 +1444,16 @@ export const RobloxStudioView: React.FC<RobloxStudioViewProps> = ({
                 <span>Publish Model...</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => setIsStudioDownloadOpen(true)}
+              className="px-2.5 py-0.5 rounded border border-indigo-700 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-black flex items-center gap-1 shadow-xs active:scale-95 transition cursor-pointer"
+              title="Download DOLOX Studio PC Launcher (.bat / .url)"
+            >
+              <Download size={13} />
+              <span>Studio PC</span>
+            </button>
           </div>
         </div>
 
@@ -2360,6 +2372,13 @@ export const RobloxStudioView: React.FC<RobloxStudioViewProps> = ({
           </div>
         </div>
       )}
+
+      <AppDownloadsModal
+        isOpen={isStudioDownloadOpen}
+        onClose={() => setIsStudioDownloadOpen(false)}
+        initialTab="studio"
+        defaultYear={year}
+      />
     </div>
   );
 };

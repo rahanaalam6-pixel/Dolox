@@ -123,6 +123,9 @@ export default function App() {
       if (params.get('room') || params.get('game')) {
         return 'client';
       }
+      if (params.get('view') === 'studio') {
+        return 'studio';
+      }
       if (params.get('view') === 'website' || params.get('year')) {
         return 'website';
       }

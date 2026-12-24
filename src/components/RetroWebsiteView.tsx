@@ -170,7 +170,7 @@ export const RetroWebsiteView: React.FC<RetroWebsiteViewProps> = ({
   const [portalError, setPortalError] = useState<string | null>(null);
   const [portalSubmitting, setPortalSubmitting] = useState(false);
   const [portalFinishedUser, setPortalFinishedUser] = useState<AccountSession | null>(null);
-  const [downloadModalTab, setDownloadModalTab] = useState<'mobile' | 'pc' | null>(null);
+  const [downloadModalTab, setDownloadModalTab] = useState<'mobile' | 'pc' | 'studio' | null>(null);
 
   const tixBalance = currentUser ? currentUser.tix : 0;
   const robuxBalance = currentUser ? currentUser.robux : 0;
@@ -1169,14 +1169,24 @@ export const RetroWebsiteView: React.FC<RetroWebsiteViewProps> = ({
             </div>
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
               {year >= 2012 ? (
-                <button
-                  type="button"
-                  onClick={() => setDownloadModalTab('mobile')}
-                  className="px-3 py-1.5 rounded-md bg-[#00a2ff] hover:bg-[#008ae0] text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition cursor-pointer"
-                >
-                  <Smartphone size={13} />
-                  <span>Install Mobile App</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setDownloadModalTab('mobile')}
+                    className="px-3 py-1.5 rounded-md bg-[#00a2ff] hover:bg-[#008ae0] text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition cursor-pointer"
+                  >
+                    <Smartphone size={13} />
+                    <span>Install Mobile App</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDownloadModalTab('mobile')}
+                    className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition cursor-pointer"
+                  >
+                    <Download size={13} />
+                    <span>APK from URL</span>
+                  </button>
+                </>
               ) : (
                 <span className="px-2.5 py-1.5 rounded-md bg-zinc-100 border border-zinc-300 text-zinc-500 font-bold text-[11px] flex items-center gap-1">
                   <Smartphone size={12} className="opacity-60" />
@@ -1190,6 +1200,14 @@ export const RetroWebsiteView: React.FC<RetroWebsiteViewProps> = ({
               >
                 <Monitor size={13} />
                 <span>PC Launcher (Windows)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDownloadModalTab('studio')}
+                className="px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <Wrench size={13} />
+                <span>Studio PC Launcher</span>
               </button>
             </div>
           </div>

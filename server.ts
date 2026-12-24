@@ -1942,6 +1942,106 @@ async function startServer() {
     res.send(content);
   });
 
+  function resolveSafeStudioYear(req: Request): number {
+    const raw = Number(req.query.year);
+    if (Number.isInteger(raw) && raw >= 2006 && raw <= 2015) {
+      return raw;
+    }
+    return 2015;
+  }
+
+  app.get('/api/downloads/studio-setup.bat', (req: Request, res: Response) => {
+    const appUrl = resolveSafeAppOrigin(req);
+    const year = resolveSafeStudioYear(req);
+    const studioUrl = `${appUrl}/?view=studio^&year=${year}`;
+    const setupLines = [
+      '@echo off',
+      'setlocal',
+      `title DOLOX Studio (${year}) Windows Setup`,
+      `echo Installing DOLOX Studio (${year}) PC Launcher...`,
+      'set "INSTALL_DIR=%LOCALAPPDATA%\\DOLOXStudio"',
+      'if not exist "%INSTALL_DIR%" mkdir "%INSTALL_DIR%"',
+      'set "LAUNCHER=%INSTALL_DIR%\\DOLOX-Studio-Launcher.bat"',
+      '> "%LAUNCHER%" echo @echo off',
+      `>> "%LAUNCHER%" echo title DOLOX Studio (${year}) Launcher`,
+      `>> "%LAUNCHER%" echo set "STUDIO_URL=${studioUrl}"`,
+      '>> "%LAUNCHER%" echo where msedge ^>nul 2^>nul',
+      '>> "%LAUNCHER%" echo if %%errorlevel%%==0 ( start "" msedge --app="%%STUDIO_URL%%" ^& exit /b 0 )',
+      '>> "%LAUNCHER%" echo if exist "%%ProgramFiles(x86)%%\\Microsoft\\Edge\\Application\\msedge.exe" ( start "" "%%ProgramFiles(x86)%%\\Microsoft\\Edge\\Application\\msedge.exe" --app="%%STUDIO_URL%%" ^& exit /b 0 )',
+      '>> "%LAUNCHER%" echo if exist "%%ProgramFiles%%\\Google\\Chrome\\Application\\chrome.exe" ( start "" "%%ProgramFiles%%\\Google\\Chrome\\Application\\chrome.exe" --app="%%STUDIO_URL%%" ^& exit /b 0 )',
+      '>> "%LAUNCHER%" echo if exist "%%ProgramFiles(x86)%%\\Google\\Chrome\\Application\\chrome.exe" ( start "" "%%ProgramFiles(x86)%%\\Google\\Chrome\\Application\\chrome.exe" --app="%%STUDIO_URL%%" ^& exit /b 0 )',
+      '>> "%LAUNCHER%" echo start "" "%%STUDIO_URL%%"',
+      '>> "%LAUNCHER%" echo exit /b 0',
+      'set "VBS=%TEMP%\\dolox_studio_shortcuts.vbs"',
+      '> "%VBS%" echo Set WshShell = CreateObject("WScript.Shell")',
+      '>> "%VBS%" echo DesktopPath = WshShell.SpecialFolders("Desktop")',
+      '>> "%VBS%" echo ProgramsPath = WshShell.SpecialFolders("Programs")',
+      '>> "%VBS%" echo Set L1 = WshShell.CreateShortcut(DesktopPath ^& "\\DOLOX Studio.lnk")',
+      '>> "%VBS%" echo L1.TargetPath = "%LAUNCHER%"',
+      '>> "%VBS%" echo L1.WorkingDirectory = "%INSTALL_DIR%"',
+      `>> "%VBS%" echo L1.Description = "Launch DOLOX Studio (${year})"`,
+      '>> "%VBS%" echo L1.Save',
+      '>> "%VBS%" echo Set L2 = WshShell.CreateShortcut(ProgramsPath ^& "\\DOLOX Studio.lnk")',
+      '>> "%VBS%" echo L2.TargetPath = "%LAUNCHER%"',
+      '>> "%VBS%" echo L2.WorkingDirectory = "%INSTALL_DIR%"',
+      `>> "%VBS%" echo L2.Description = "Launch DOLOX Studio (${year})"`,
+      '>> "%VBS%" echo L2.Save',
+      'cscript //nologo "%VBS%"',
+      'del /q "%VBS%" >nul 2>nul',
+      'echo.',
+      'echo Done! DOLOX Studio shortcuts created on your Desktop and Start Menu.',
+      'start "" "%LAUNCHER%"',
+      'endlocal',
+      'exit /b 0',
+      ''
+    ];
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Disposition', 'attachment; filename="DOLOX-Studio-Setup.bat"');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(setupLines.join('\r\n'));
+  });
+
+  app.get('/api/downloads/studio-launcher.bat', (req: Request, res: Response) => {
+    const appUrl = resolveSafeAppOrigin(req);
+    const year = resolveSafeStudioYear(req);
+    const studioUrl = `${appUrl}/?view=studio&year=${year}`;
+    const batLines = [
+      '@echo off',
+      `title DOLOX Studio (${year}) Launcher`,
+      `set "STUDIO_URL=${studioUrl}"`,
+      'where msedge >nul 2>nul',
+      'if %errorlevel%==0 ( start "" msedge --app="%STUDIO_URL%" & exit /b 0 )',
+      'if exist "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe" ( start "" "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe" --app="%STUDIO_URL%" & exit /b 0 )',
+      'if exist "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" ( start "" "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" --app="%STUDIO_URL%" & exit /b 0 )',
+      'if exist "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" ( start "" "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" --app="%STUDIO_URL%" & exit /b 0 )',
+      'start "" "%STUDIO_URL%"',
+      'exit /b 0',
+      ''
+    ];
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Disposition', 'attachment; filename="DOLOX-Studio-Launcher.bat"');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(batLines.join('\r\n'));
+  });
+
+  app.get('/api/downloads/studio-shortcut.url', (req: Request, res: Response) => {
+    const appUrl = resolveSafeAppOrigin(req);
+    const year = resolveSafeStudioYear(req);
+    const content = [
+      '[InternetShortcut]',
+      `URL=${appUrl}/?view=studio&year=${year}`,
+      'IconIndex=0',
+      ''
+    ].join('\r\n');
+    res.setHeader('Content-Type', 'application/internet-shortcut');
+    res.setHeader('Content-Disposition', 'attachment; filename="DOLOX-Studio.url"');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(content);
+  });
+
   // --- Live Internet & YouTube Endpoints (SSRF-safe, structured JSON) ---
   const BROWSER_UA =
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
